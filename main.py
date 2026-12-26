@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 
@@ -7,8 +8,7 @@ from telegram.constants import ChatAction
 from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
 
 GROQ_API_KEY = os.environ["GROQ_API_KEY"]
-TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]  # masalan: https://my-bot.onrender.com
-PORT = int(os.environ.get("PORT", "10000"))
+TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
 
 MODEL = "openai/gpt-oss-120b"
 SYSTEM = "Sen do'stona suhbatdoshsan. Foydalanuvchi qaysi tilda yozsa, o'sha tilda javob ber. Qisqa va oddiy matn bilan yoz."
@@ -53,17 +53,15 @@ async def suhbat(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 def main():
+    asyncio.set_event_loop(asyncio.new_event_loop())
+
     app = Application.builder().token(TELEGRAM_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("tozalash", tozalash))
     app.add_handler(MessageHandler(filters.UpdateType.MESSAGE & filters.TEXT & ~filters.COMMAND, suhbat))
 
-    url_path = TELEGRAM_TOKEN
-    app.run_webhook(
-        listen="0.0.0.0",
-        port=PORT,
-        url_path=url_path,
-    )
+    print("Bot ishga tushdi. To'xtatish: Ctrl+C")
+    app.run_polling()
 
 
 if __name__ == "__main__":
